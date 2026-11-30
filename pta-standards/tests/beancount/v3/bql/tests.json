@@ -1,0 +1,931 @@
+{
+    "$schema": "../../harness/test-case.schema.json",
+    "suite": "bql",
+    "description": "Beancount Query Language tests",
+    "tests": [
+        {
+            "id": "bql-select-all-postings",
+            "description": "SELECT * FROM postings returns all postings",
+            "spec_ref": "bql/select.md#select-star",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT * FROM postings"
+            },
+            "expected": {
+                "query": "success",
+                "row_count": 4
+            },
+            "tags": ["bql", "select"]
+        },
+        {
+            "id": "bql-select-columns",
+            "description": "SELECT specific columns",
+            "spec_ref": "bql/select.md#column-selection",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT date, account, position FROM postings"
+            },
+            "expected": {
+                "query": "success",
+                "columns": ["date", "account", "position"]
+            },
+            "tags": ["bql", "select", "columns"]
+        },
+        {
+            "id": "bql-where-account",
+            "description": "WHERE clause filters by account",
+            "spec_ref": "bql/where.md#account-filter",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT * FROM postings WHERE account ~ 'Assets:'"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "where", "regex"]
+        },
+        {
+            "id": "bql-where-date-range",
+            "description": "WHERE clause filters by date range",
+            "spec_ref": "bql/where.md#date-filter",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT * FROM postings WHERE date >= 2024-01-01 AND date < 2024-02-01"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "where", "date"]
+        },
+        {
+            "id": "bql-where-currency",
+            "description": "WHERE clause filters by currency",
+            "spec_ref": "bql/where.md#currency-filter",
+            "input": {
+                "file": "fixtures/multi-currency.beancount",
+                "query": "SELECT * FROM postings WHERE currency = 'USD'"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "where", "currency"]
+        },
+        {
+            "id": "bql-sum-aggregation",
+            "description": "SUM aggregation function",
+            "spec_ref": "bql/aggregation.md#sum",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account, sum(position) FROM postings GROUP BY account"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "aggregation", "sum"]
+        },
+        {
+            "id": "bql-count-aggregation",
+            "description": "COUNT aggregation function",
+            "spec_ref": "bql/aggregation.md#count",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account, count(*) FROM postings GROUP BY account"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "aggregation", "count"]
+        },
+        {
+            "id": "bql-first-last",
+            "description": "FIRST and LAST aggregation functions",
+            "spec_ref": "bql/aggregation.md#first-last",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account, first(date), last(date) FROM postings GROUP BY account"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "aggregation", "first", "last"]
+        },
+        {
+            "id": "bql-min-max",
+            "description": "MIN and MAX aggregation functions",
+            "spec_ref": "bql/aggregation.md#min-max",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account, min(number), max(number) FROM postings GROUP BY account"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "aggregation", "min", "max"]
+        },
+        {
+            "id": "bql-order-by-asc",
+            "description": "ORDER BY ascending",
+            "spec_ref": "bql/order.md#ascending",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT date, account FROM postings ORDER BY date ASC"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "order"]
+        },
+        {
+            "id": "bql-order-by-desc",
+            "description": "ORDER BY descending",
+            "spec_ref": "bql/order.md#descending",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT date, account FROM postings ORDER BY date DESC"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "order"]
+        },
+        {
+            "id": "bql-limit",
+            "description": "LIMIT restricts result count",
+            "spec_ref": "bql/limit.md",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT * FROM postings LIMIT 2"
+            },
+            "expected": {
+                "query": "success",
+                "row_count": 2
+            },
+            "tags": ["bql", "limit"]
+        },
+        {
+            "id": "bql-distinct",
+            "description": "DISTINCT removes duplicate rows",
+            "spec_ref": "bql/select.md#distinct",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT DISTINCT account FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "distinct"]
+        },
+        {
+            "id": "bql-year-function",
+            "description": "YEAR function extracts year from date",
+            "spec_ref": "bql/functions.md#year",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT year(date), sum(position) FROM postings GROUP BY year(date)"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "date"]
+        },
+        {
+            "id": "bql-month-function",
+            "description": "MONTH function extracts month from date",
+            "spec_ref": "bql/functions.md#month",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT month(date), sum(position) FROM postings GROUP BY month(date)"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "date"]
+        },
+        {
+            "id": "bql-day-function",
+            "description": "DAY function extracts day from date",
+            "spec_ref": "bql/functions.md#day",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT day(date), account FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "date"]
+        },
+        {
+            "id": "bql-account-sortkey",
+            "description": "ACCOUNT_SORTKEY function for account ordering",
+            "spec_ref": "bql/functions.md#account-sortkey",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account FROM postings ORDER BY account_sortkey(account)"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "account"]
+        },
+        {
+            "id": "bql-root-function",
+            "description": "ROOT function extracts account root",
+            "spec_ref": "bql/functions.md#root",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT root(account, 1), sum(position) FROM postings GROUP BY root(account, 1)"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "account"]
+        },
+        {
+            "id": "bql-parent-function",
+            "description": "PARENT function extracts parent account",
+            "spec_ref": "bql/functions.md#parent",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT parent(account), account FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "account"]
+        },
+        {
+            "id": "bql-leaf-function",
+            "description": "LEAF function extracts leaf account name",
+            "spec_ref": "bql/functions.md#leaf",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT leaf(account), account FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "account"]
+        },
+        {
+            "id": "bql-abs-function",
+            "description": "ABS function returns absolute value",
+            "spec_ref": "bql/functions.md#abs",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account, abs(number) FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "math"]
+        },
+        {
+            "id": "bql-neg-function",
+            "description": "NEG function negates value",
+            "spec_ref": "bql/functions.md#neg",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account, neg(number) FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "math"]
+        },
+        {
+            "id": "bql-cost-function",
+            "description": "COST function returns cost basis",
+            "spec_ref": "bql/functions.md#cost",
+            "input": {
+                "file": "fixtures/with-costs.beancount",
+                "query": "SELECT account, position, cost(position) FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "cost"]
+        },
+        {
+            "id": "bql-convert-function",
+            "description": "CONVERT function converts to target currency",
+            "spec_ref": "bql/functions.md#convert",
+            "input": {
+                "file": "fixtures/multi-currency.beancount",
+                "query": "SELECT account, convert(position, 'USD') FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "currency"]
+        },
+        {
+            "id": "bql-from-entries",
+            "description": "FROM entries selects directive-level data",
+            "spec_ref": "bql/from.md#entries",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT date, narration FROM entries WHERE type = 'Transaction'"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "from", "entries"]
+        },
+        {
+            "id": "bql-balances-target",
+            "description": "BALANCES target shows running balances",
+            "spec_ref": "bql/targets.md#balances",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "BALANCES"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "target", "balances"]
+        },
+        {
+            "id": "bql-journal-target",
+            "description": "JOURNAL target shows account journal",
+            "spec_ref": "bql/targets.md#journal",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "JOURNAL 'Assets:Checking'"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "target", "journal"]
+        },
+        {
+            "id": "bql-print-target",
+            "description": "PRINT target outputs formatted entries",
+            "spec_ref": "bql/targets.md#print",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "PRINT"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "target", "print"]
+        },
+        {
+            "id": "bql-alias-as",
+            "description": "Column alias with AS keyword",
+            "spec_ref": "bql/select.md#alias",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account AS acct, sum(position) AS total FROM postings GROUP BY account"
+            },
+            "expected": {
+                "query": "success",
+                "columns": ["acct", "total"]
+            },
+            "tags": ["bql", "alias"]
+        },
+        {
+            "id": "bql-and-or-logic",
+            "description": "AND/OR logical operators in WHERE",
+            "spec_ref": "bql/where.md#logical",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT * FROM postings WHERE (account ~ 'Assets:' OR account ~ 'Expenses:') AND date >= 2024-01-01"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "where", "logic"]
+        },
+        {
+            "id": "bql-not-operator",
+            "description": "NOT operator in WHERE",
+            "spec_ref": "bql/where.md#not",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT * FROM postings WHERE NOT account ~ 'Income:'"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "where", "not"]
+        },
+        {
+            "id": "bql-in-operator",
+            "description": "IN operator for set membership",
+            "spec_ref": "bql/where.md#in",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT * FROM postings WHERE currency IN ('USD', 'EUR')"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "where", "in"]
+        },
+        {
+            "id": "bql-comparison-operators",
+            "description": "Comparison operators =, !=, <, >, <=, >=",
+            "spec_ref": "bql/where.md#comparison",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT * FROM postings WHERE number > 0 AND number <= 1000"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "where", "comparison"]
+        },
+        {
+            "id": "bql-metadata-access",
+            "description": "Access metadata with META function",
+            "spec_ref": "bql/functions.md#meta",
+            "input": {
+                "file": "fixtures/with-metadata.beancount",
+                "query": "SELECT date, meta('category') FROM entries"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "metadata"]
+        },
+        {
+            "id": "bql-syntax-error",
+            "description": "Invalid BQL syntax produces error",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELEC * FORM postings"
+            },
+            "expected": {
+                "query": "error",
+                "error_contains": ["syntax"]
+            },
+            "tags": ["bql", "error"]
+        },
+        {
+            "id": "bql-unknown-column",
+            "description": "Unknown column produces error",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT nonexistent_column FROM postings"
+            },
+            "expected": {
+                "query": "error",
+                "error_contains": ["not found"]
+            },
+            "tags": ["bql", "error"]
+        },
+        {
+            "id": "bql-aggregation-without-groupby",
+            "description": "Aggregation without GROUP BY uses implicit grouping",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account, sum(position) FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "aggregation"]
+        },
+        {
+            "id": "bql-empty-result",
+            "description": "Query with no matches returns empty result",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT * FROM postings WHERE date > 2099-01-01"
+            },
+            "expected": {
+                "query": "success",
+                "row_count": 0
+            },
+            "tags": ["bql", "empty"]
+        },
+        {
+            "id": "bql-having-clause",
+            "description": "HAVING filters aggregated results",
+            "spec_ref": "bql/having.md",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account, count(*) AS cnt FROM postings GROUP BY account HAVING count(*) > 1"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "having", "aggregation"]
+        },
+        {
+            "id": "bql-multiple-group-by",
+            "description": "GROUP BY multiple columns",
+            "spec_ref": "bql/groupby.md",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT year(date), month(date), sum(position) FROM postings GROUP BY year(date), month(date)"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "groupby"]
+        },
+        {
+            "id": "bql-order-by-multiple",
+            "description": "ORDER BY multiple columns",
+            "spec_ref": "bql/order.md",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT date, account, position FROM postings ORDER BY date DESC, account ASC"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "order"]
+        },
+        {
+            "id": "bql-between-operator",
+            "description": "BETWEEN operator for range filtering",
+            "spec_ref": "bql/where.md#between",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT * FROM postings WHERE date BETWEEN 2024-01-01 AND 2024-12-31"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "where", "between"]
+        },
+        {
+            "id": "bql-null-check",
+            "description": "IS NULL and IS NOT NULL checks",
+            "spec_ref": "bql/where.md#null",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT * FROM entries WHERE payee IS NOT NULL"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "where", "null"]
+        },
+        {
+            "id": "bql-units-function",
+            "description": "UNITS function extracts amount units",
+            "spec_ref": "bql/functions.md#units",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account, units(position) FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "units"]
+        },
+        {
+            "id": "bql-number-function",
+            "description": "NUMBER function extracts numeric value",
+            "spec_ref": "bql/functions.md#number",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account, number(units(position)) FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "number"]
+        },
+        {
+            "id": "bql-currency-function",
+            "description": "CURRENCY function extracts currency",
+            "spec_ref": "bql/functions.md#currency",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT DISTINCT currency(units(position)) FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "currency"]
+        },
+        {
+            "id": "bql-length-function",
+            "description": "LENGTH function returns string length",
+            "spec_ref": "bql/functions.md#length",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account, length(account) FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "string"]
+        },
+        {
+            "id": "bql-coalesce-function",
+            "description": "COALESCE returns first non-null value",
+            "spec_ref": "bql/functions.md#coalesce",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT coalesce(payee, narration, 'N/A') FROM entries"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "coalesce"]
+        },
+        {
+            "id": "bql-date-diff",
+            "description": "Date arithmetic with date_diff",
+            "spec_ref": "bql/functions.md#date-diff",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT date, date_diff(date, 2024-01-01) FROM entries"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "date"]
+        },
+        {
+            "id": "bql-today-function",
+            "description": "TODAY function returns current date",
+            "spec_ref": "bql/functions.md#today",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT * FROM postings WHERE date <= today()"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "date"]
+        },
+        {
+            "id": "bql-quarter-function",
+            "description": "QUARTER function extracts quarter from date",
+            "spec_ref": "bql/functions.md#quarter",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT quarter(date), sum(position) FROM postings GROUP BY quarter(date)"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "date"]
+        },
+        {
+            "id": "bql-weekday-function",
+            "description": "WEEKDAY function returns day of week",
+            "spec_ref": "bql/functions.md#weekday",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT weekday(date), date FROM entries"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "date"]
+        },
+        {
+            "id": "bql-open-date",
+            "description": "OPEN_DATE returns account open date",
+            "spec_ref": "bql/functions.md#open-date",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account, open_date(account) FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "account"]
+        },
+        {
+            "id": "bql-close-date",
+            "description": "CLOSE_DATE returns account close date",
+            "spec_ref": "bql/functions.md#close-date",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account, close_date(account) FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "account"]
+        },
+        {
+            "id": "bql-open-meta",
+            "description": "OPEN_META accesses account metadata",
+            "spec_ref": "bql/functions.md#open-meta",
+            "input": {
+                "file": "fixtures/with-metadata.beancount",
+                "query": "SELECT account, open_meta(account, 'institution') FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "account", "metadata"]
+        },
+        {
+            "id": "bql-grep-narration",
+            "description": "GREP function searches narration text",
+            "spec_ref": "bql/functions.md#grep",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT * FROM entries WHERE grep('Salary', narration)"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "string"]
+        },
+        {
+            "id": "bql-arithmetic-expression",
+            "description": "Arithmetic in SELECT",
+            "spec_ref": "bql/expressions.md",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT account, number * 2 AS doubled FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "arithmetic"]
+        },
+        {
+            "id": "bql-type-column",
+            "description": "TYPE column shows directive type",
+            "spec_ref": "bql/columns.md#type",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT type, count(*) FROM entries GROUP BY type"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "column", "type"]
+        },
+        {
+            "id": "bql-filename-column",
+            "description": "FILENAME column shows source file",
+            "spec_ref": "bql/columns.md#filename",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT DISTINCT filename FROM entries"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "column", "filename"]
+        },
+        {
+            "id": "bql-lineno-column",
+            "description": "LINENO column shows source line number",
+            "spec_ref": "bql/columns.md#lineno",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT lineno, narration FROM entries ORDER BY lineno"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "column", "lineno"]
+        },
+        {
+            "id": "bql-flag-column",
+            "description": "FLAG column shows transaction flag",
+            "spec_ref": "bql/columns.md#flag",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT flag, narration FROM entries WHERE type = 'Transaction'"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "column", "flag"]
+        },
+        {
+            "id": "bql-tags-column",
+            "description": "TAGS column shows transaction tags",
+            "spec_ref": "bql/columns.md#tags",
+            "input": {
+                "file": "fixtures/with-tags.beancount",
+                "query": "SELECT date, tags FROM entries"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "column", "tags"]
+        },
+        {
+            "id": "bql-links-column",
+            "description": "LINKS column shows transaction links",
+            "spec_ref": "bql/columns.md#links",
+            "input": {
+                "file": "fixtures/with-links.beancount",
+                "query": "SELECT date, links FROM entries"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "column", "links"]
+        },
+        {
+            "id": "bql-balance-column",
+            "description": "BALANCE column in postings",
+            "spec_ref": "bql/columns.md#balance",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT date, account, position, balance FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "column", "balance"]
+        },
+        {
+            "id": "bql-weight-function",
+            "description": "WEIGHT function returns position weight",
+            "spec_ref": "bql/functions.md#weight",
+            "input": {
+                "file": "fixtures/with-costs.beancount",
+                "query": "SELECT account, weight(position) FROM postings"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "weight", "unimplemented"]
+        },
+        {
+            "id": "bql-getprice-function",
+            "description": "GETPRICE retrieves price at date",
+            "spec_ref": "bql/functions.md#getprice",
+            "input": {
+                "file": "fixtures/multi-currency.beancount",
+                "query": "SELECT getprice('EUR', 'USD', 2024-01-15)"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "function", "price"]
+        },
+        {
+            "id": "bql-filter-by-flag",
+            "description": "Filter transactions by flag",
+            "spec_ref": "bql/where.md#flag",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT * FROM entries WHERE flag = '*'"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "where", "flag"]
+        },
+        {
+            "id": "bql-filter-by-type",
+            "description": "Filter entries by type",
+            "spec_ref": "bql/where.md#type",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT * FROM entries WHERE type IN ('Transaction', 'Balance', 'Open')"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "where", "type"]
+        },
+        {
+            "id": "bql-complex-query",
+            "description": "Complex query with multiple clauses",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT year(date) AS yr, root(account, 1) AS category, sum(position) AS total FROM postings WHERE account ~ 'Expenses:' AND date >= 2024-01-01 GROUP BY yr, category ORDER BY yr DESC, total DESC LIMIT 10"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "complex"]
+        },
+        {
+            "id": "bql-unknown-function",
+            "description": "Unknown function produces error",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT nonexistent_function(account) FROM postings"
+            },
+            "expected": {
+                "query": "error",
+                "error_contains": ["no function matches"]
+            },
+            "tags": ["bql", "error"]
+        },
+        {
+            "id": "bql-division-by-zero",
+            "description": "Division by zero handling",
+            "input": {
+                "file": "fixtures/simple-ledger.beancount",
+                "query": "SELECT number / 0 FROM postings WHERE number = 0"
+            },
+            "expected": {
+                "query": "success"
+            },
+            "tags": ["bql", "arithmetic", "edge-case"]
+        }
+    ]
+}

@@ -1,0 +1,13 @@
+# Alloy commands whose outcome is known to differ from the default
+# expectation (a `check` finds a counterexample / a `run` finds no instance).
+#
+# Read by scripts/run_alloy.py. Format, one per line:
+#
+#   <model path relative to repo root> <command name>  # why
+#
+# A listed command that fails as described is reported XFAIL and does not
+# fail CI. A listed command that starts passing is reported XPASS and DOES
+# fail CI, so remove its line when the model or the spec is fixed. Every
+# entry is a finding about the model or the spec it encodes, not noise.
+
+# (none at present)
