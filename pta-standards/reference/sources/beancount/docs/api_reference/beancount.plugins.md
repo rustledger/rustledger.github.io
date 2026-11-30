@@ -1,3 +1,0 @@
-# beancount.plugins
-
-::: beancount.plugins

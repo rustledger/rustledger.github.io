@@ -1,3 +1,0 @@
-# beancount.utils
-
-::: beancount.utils

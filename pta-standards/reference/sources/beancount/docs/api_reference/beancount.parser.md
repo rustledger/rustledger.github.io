@@ -1,3 +1,0 @@
-# beancount.parser
-
-::: beancount.parser

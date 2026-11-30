@@ -1,3 +1,0 @@
-# beancount.core
-
-::: beancount.core
