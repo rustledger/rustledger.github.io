@@ -41,3 +41,6 @@ Thumbs.db
 # Logs
 *.log
 .playwright-mcp/
+
+# Two-channel docs build (scripts/build-docs.sh)
+.docs-build/

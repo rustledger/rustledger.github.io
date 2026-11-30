@@ -25,16 +25,34 @@ The `/docs/` path is served by VitePress. **Docs content comes from the main rus
 - **VitePress config**: `docs/.vitepress/config.js` (maintained here)
 - **Auto-rebuild**: When `docs/**` changes in rustledger repo, it triggers a `docs-update` dispatch
 
+### Release channels
+The docs are built twice, from tags only (rustledger/rustledger#3132):
+
+| Path | Source | Notes |
+|------|--------|-------|
+| `/` | `docs/` of the latest *published* rustledger release (`releases/latest`) | what users of released binaries read |
+| `/next/` | `docs/` of rustledger `main` | unreleased-changes banner, `noindex` |
+
+`scripts/build-docs.sh <tag> [main]` assembles each channel in `.docs-build/`
+(this repo's `docs/` with rustledger's `docs/` on top) and builds both. The
+VitePress config reads the channel from `DOCS_*` env vars, documented at the
+top of `docs/.vitepress/config.js`. Links that leave a channel (the other
+channel, `/playground.html`) must be absolute on `/next/` and carry `target`,
+or the VitePress router treats them as pages of the current build.
+
 ### How it works
 1. Push to `rustledger/docs/**` triggers `.github/workflows/docs-update.yml`
 2. That workflow dispatches `docs-update` event to this repo
-3. This repo's deploy workflow fetches latest docs and rebuilds
+3. This repo's deploy workflow resolves the latest release tag and rebuilds
+   both channels. Every trigger rebuilds both: a `docs-update` refreshes
+   `/next/`, a `wasm-release` (sent once a release is published) moves `/`.
 
 ### Local docs development
 ```bash
-npm run docs:dev     # VitePress dev server
-npm run docs:build   # Build docs
-npm run docs:preview # Preview built docs
+npm run docs:dev                # VitePress dev server
+npm run docs:build              # Build docs
+npm run docs:preview            # Preview built docs
+scripts/build-docs.sh v0.24.0   # Both channels, exactly as CI builds them
 ```
 
 ## Lessons Learned

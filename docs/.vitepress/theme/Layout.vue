@@ -1,6 +1,7 @@
 <script setup>
 import DefaultTheme from 'vitepress/theme';
 import SecondaryNav from './SecondaryNav.vue';
+import ChannelBanner from './ChannelBanner.vue';
 import SiteFooter from './SiteFooter.vue';
 
 const { Layout } = DefaultTheme;
@@ -10,6 +11,7 @@ const { Layout } = DefaultTheme;
     <Layout>
         <template #layout-top>
             <SecondaryNav />
+            <ChannelBanner />
         </template>
         <template #nav-bar-title-after>
             <span class="custom-title"><span class="accent">rust</span>ledger</span>
