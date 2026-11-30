@@ -1,3 +1,7 @@
+<script setup>
+import { withBase } from 'vitepress';
+</script>
+
 <template>
     <footer class="site-footer">
         <div class="footer-content">
@@ -8,8 +12,8 @@
             <div class="footer-links">
                 <a href="https://github.com/rustledger/rustledger">GitHub</a>
                 <a href="https://crates.io/crates/rustledger">Crates.io</a>
-                <a href="/about/why-rustledger.html">Docs</a>
-                <a href="/contact.html">Contact</a>
+                <a :href="withBase('/about/why-rustledger.html')">Docs</a>
+                <a :href="withBase('/contact.html')">Contact</a>
             </div>
         </div>
     </footer>

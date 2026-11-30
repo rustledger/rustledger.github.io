@@ -6,3 +6,4 @@ LICENSE
 public/rustfava/docs/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+.docs-build/

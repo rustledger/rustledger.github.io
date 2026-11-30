@@ -18,10 +18,14 @@
         ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, monospace;
 
     /*
-     * Secondary nav height - VitePress reads this variable
-     * and automatically adjusts VPNav, VPSidebar, VPLocalNav positioning
+     * Fixed bars above VPNav: the secondary nav, plus the unreleased-docs
+     * banner on /next/ (ChannelBanner.vue). VitePress reads
+     * --vp-layout-top-height and automatically adjusts VPNav, VPSidebar,
+     * VPLocalNav positioning.
      */
-    --vp-layout-top-height: 33px;
+    --secondary-nav-height: 33px;
+    --channel-banner-height: 28px;
+    --vp-layout-top-height: var(--secondary-nav-height);
 
     /* Layout widths */
     --vp-layout-max-width: 1400px;
@@ -219,7 +223,7 @@ body {
 
 @media (max-width: 768px) {
     :root {
-        --vp-layout-top-height: 28px;
+        --secondary-nav-height: 28px;
     }
 
     /* Mobile nav screen - fix positioning with secondary nav */
@@ -255,4 +259,9 @@ body {
 
 .NotFound .VPDoc > .container > .content {
     max-width: 100% !important;
+}
+
+/* Make room for the unreleased-docs banner, present only on /next/ */
+:root:has(.channel-banner) {
+    --vp-layout-top-height: calc(var(--secondary-nav-height) + var(--channel-banner-height));
 }

@@ -3,7 +3,7 @@
 rustledger is a modern, high-performance implementation of [Beancount](https://beancount.github.io/) written in Rust. It's designed as a drop-in replacement that's dramatically faster while maintaining full compatibility.
 
 <FeatureGrid :features="[
-    { icon: 'bolt', title: '10-30x Faster', description: 'Pure Rust implementation with zero runtime overhead. Validate large ledger files in milliseconds instead of seconds.' },
+    { icon: 'bolt', title: 'More than 10x Faster', description: 'Pure Rust implementation with zero runtime overhead. Validate large ledger files in milliseconds instead of seconds.' },
     { icon: 'refresh', title: 'Drop-in Replacement', description: 'Your existing Beancount files work unchanged. 100% syntax compatibility means you can switch instantly.' },
     { icon: 'search', title: 'Full BQL Support', description: 'Complete Beancount Query Language implementation. Run the same queries you\'re used to with identical results.' },
     { icon: 'package', title: 'Single Binary', description: 'No Python, no dependencies, no virtual environments. Download one binary and you\'re ready to go.' },

@@ -1,8 +1,14 @@
 <script setup>
+import { useData } from 'vitepress';
+
 const isDev = import.meta.env.DEV;
 
+// Stay in the current release channel: '/' or '/next/' (see ../config.js).
+const { site } = useData();
+
 const urls = {
-    rustledger: isDev ? 'http://localhost:5173/' : 'https://rustledger.github.io/',
+    rustledger:
+        (isDev ? 'http://localhost:5173' : 'https://rustledger.github.io') + site.value.base,
     rustfava: isDev ? 'http://localhost:5174/rustfava/' : 'https://rustledger.github.io/rustfava/',
     ptaStandards: isDev
         ? 'http://localhost:5175/pta-standards/'
@@ -54,7 +60,7 @@ const navigate = (url) => {
     z-index: 40; /* Above VPNav (z-index: 30) */
     background-color: #000;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    height: var(--vp-layout-top-height);
+    height: var(--secondary-nav-height);
 }
 
 .secondary-nav-content {
