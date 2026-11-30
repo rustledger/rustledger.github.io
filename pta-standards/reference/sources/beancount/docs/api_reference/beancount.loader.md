@@ -1,3 +1,0 @@
-# beancount.loader
-
-::: beancount.loader

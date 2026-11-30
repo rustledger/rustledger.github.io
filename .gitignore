@@ -44,3 +44,7 @@ Thumbs.db
 
 # Two-channel docs build (scripts/build-docs.sh)
 .docs-build/
+
+# Cloned by deploy.yml at build time; never commit
+pta-standards/
+rustledger-temp/

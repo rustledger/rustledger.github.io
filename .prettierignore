@@ -7,3 +7,5 @@ public/rustfava/docs/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
 .docs-build/
+pta-standards/
+rustledger-temp/
