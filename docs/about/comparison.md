@@ -11,7 +11,7 @@ Plain text accounting tools at a glance.
   <img src="https://raw.githubusercontent.com/rustledger/rustledger/benchmarks/.github/badges/balance-chart.svg" alt="Balance Report Benchmark" class="benchmark-chart" />
 </div>
 
-<p class="benchmark-note">Benchmarks run nightly on 10K transaction ledgers. <a href="https://github.com/rustledger/rustledger/actions/workflows/bench.yml">View workflow →</a></p>
+<p class="benchmark-note">Benchmarks run nightly on 10K-transaction ledgers, with <code>main</code> and caches off, so every run parses the whole file. <a href="https://github.com/rustledger/rustledger/actions/workflows/bench.yml">View workflow →</a></p>
 
 <details class="benchmark-details">
 <summary><strong>Benchmark details</strong></summary>
@@ -21,7 +21,7 @@ Plain text accounting tools at a glance.
 - **Balance Report**: Parse + compute all account balances
 
 **Memory efficiency:**
-rustledger typically uses 3-5x less memory than Python beancount thanks to Rust's zero-cost abstractions and efficient data structures.
+rustledger uses about half the memory of Python beancount: 22.7 MB against 51.7 MB peak RSS checking the 10K-transaction ledger in the nightly run.
 
 **Run locally:**
 ```bash
@@ -34,7 +34,7 @@ cargo bench -p rustledger-core
 cargo bench -p rustledger-parser
 ```
 
-See [BENCHMARKING.md](https://github.com/rustledger/rustledger/blob/main/docs/BENCHMARKING.md) for detailed benchmark documentation.
+See [benchmarking.md](https://github.com/rustledger/rustledger/blob/main/docs/development/benchmarking.md) for detailed benchmark documentation.
 
 </details>
 
