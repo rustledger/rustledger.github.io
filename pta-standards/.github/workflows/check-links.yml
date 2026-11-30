@@ -1,0 +1,90 @@
+name: Check Links
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.md'
+      - '.markdown-link-check.json'
+      - '.github/workflows/check-links.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/*.md'
+      - '.markdown-link-check.json'
+      - '.github/workflows/check-links.yml'
+  schedule:
+    # Run weekly to catch external link rot
+    - cron: '0 6 * * 0'
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  check-links:
+    name: Check Markdown Links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+
+      - name: Install markdown-link-check
+        run: npm install -g markdown-link-check
+
+      - name: Check external links
+        run: |
+          failed=0
+          while IFS= read -r file; do
+            echo "Checking: $file"
+            if ! markdown-link-check --quiet --config .markdown-link-check.json "$file"; then
+              failed=$((failed + 1))
+            fi
+          done < <(find . -name '*.md' -not -path './.git/*' -not -path './node_modules/*' -not -path './.direnv/*' -not -path './reference/sources/beancount/docs/*')
+
+          if [ "$failed" -gt 0 ]; then
+            echo "::error::$failed file(s) contain broken external links"
+            exit 1
+          fi
+
+      - name: Check internal references
+        run: |
+          errors=0
+          while IFS= read -r file; do
+            dir=$(dirname "$file")
+            while IFS= read -r link; do
+              target=$(echo "$link" | sed 's/\](\([^)#]*\).*/\1/')
+              if [ -z "$target" ]; then
+                continue
+              fi
+              # Skip placeholder/example links
+              if [[ "$target" == *"path/to/"* ]] || [[ "$target" == *"your/"* ]] || [[ "$target" == http* ]]; then
+                continue
+              fi
+              if [[ "$target" == /* ]]; then
+                full_path=".$target"
+              else
+                full_path="$dir/$target"
+              fi
+              if [ ! -f "$full_path" ]; then
+                echo "::error file=$file::Broken internal link to $target"
+                errors=$((errors + 1))
+              fi
+            done < <(grep -oE '\]\([^)]+\.md[^)]*\)' "$file" 2>/dev/null || true)
+          done < <(find . -name '*.md' -not -path './.git/*' -not -path './node_modules/*' -not -path './.direnv/*' -not -path './reference/sources/beancount/docs/*')
+
+          if [ "$errors" -gt 0 ]; then
+            echo "::error::Found $errors broken internal link(s)"
+            exit 1
+          fi
+          echo "All internal links valid."
+
+      - name: Summary
+        if: always()
+        run: |
+          total=$(find . -name '*.md' -not -path './.git/*' -not -path './node_modules/*' -not -path './.direnv/*' | wc -l)
+          echo "## Link Check Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Checked **$total** markdown files for broken links." >> $GITHUB_STEP_SUMMARY

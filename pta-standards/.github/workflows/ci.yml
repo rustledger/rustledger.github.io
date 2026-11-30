@@ -1,0 +1,183 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check JSON syntax
+        run: |
+          find . -name '*.json' -type f | while read f; do
+            python3 -m json.tool "$f" > /dev/null || echo "Invalid JSON: $f"
+          done
+
+      - name: Check for trailing whitespace
+        run: |
+          if grep -rn '[[:blank:]]$' --include='*.md' --include='*.json' .; then
+            echo "::warning::Found trailing whitespace in some files"
+          fi
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "## Lint Results" >> $GITHUB_STEP_SUMMARY
+          json_count=$(find . -name '*.json' -type f | wc -l)
+          echo "- Checked **$json_count** JSON files for syntax" >> $GITHUB_STEP_SUMMARY
+          echo "- Checked markdown and JSON files for trailing whitespace" >> $GITHUB_STEP_SUMMARY
+
+  lint-markdown:
+    name: Lint Markdown
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+
+      - name: Install markdownlint
+        run: npm install -g markdownlint-cli
+
+      - name: Lint markdown files
+        continue-on-error: true
+        run: |
+          markdownlint '**/*.md' \
+            --ignore node_modules \
+            --ignore reference/sources/beancount/docs
+
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install pytest pytest-cov
+          pip install git+https://github.com/beancount/beancount.git@master
+          pip install git+https://github.com/beancount/beanquery.git@master
+
+      - name: Run unit tests with coverage
+        run: |
+          pytest tests/harness/runners/python/tests/ -v \
+            --cov=tests/harness/runners/python \
+            --cov-report=term-missing \
+            --cov-report=html:coverage-html
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage-report
+          path: coverage-html/
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "## Unit Test Results" >> $GITHUB_STEP_SUMMARY
+          echo "Coverage report uploaded as artifact." >> $GITHUB_STEP_SUMMARY
+
+  differential-tooling:
+    name: Differential tooling (ptadiff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # 3.10 is the oldest Python the package supports (its consumers run
+      # it on 3.11), 3.12 this repository's own.
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: |
+            3.10
+            3.12
+
+      - name: Run the ptadiff tests on 3.10 and 3.12
+        env:
+          # The beancount tests must not pass by skipping.
+          PTADIFF_REQUIRE_BEANCOUNT: '1'
+        run: |
+          for py in python3.10 python3.12; do
+            $py -m venv "/tmp/venv-$py"
+            # Pinned: the normalizers, keys and generator digests are
+            # checked against beancount 3.2.3.
+            "/tmp/venv-$py/bin/pip" install pytest beancount==3.2.3
+            (cd tooling/differential && "/tmp/venv-$py/bin/python" -m pytest -v tests)
+          done
+
+      - name: The package installs from its subdirectory
+        run: |
+          python3.12 -m venv /tmp/venv-install
+          /tmp/venv-install/bin/pip install ./tooling/differential
+          (cd /tmp && /tmp/venv-install/bin/python -m ptadiff generate --format beancount --generator g3 --seed 1 --n 3 > /dev/null)
+          (cd /tmp && /tmp/venv-install/bin/python -m ptadiff generate --semantic --format beancount --generator s3 --seed 1 --n 3 > /dev/null)
+
+  validate-examples:
+    name: Validate Examples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install beancount
+        run: pip install git+https://github.com/beancount/beancount.git@master
+
+      - name: Validate beancount examples
+        run: |
+          errors=0
+          for f in examples/beancount/*.beancount; do
+            echo "Checking: $f"
+            if ! bean-check "$f" 2>&1; then
+              echo "::error file=$f::bean-check failed"
+              errors=$((errors + 1))
+            fi
+          done
+          if [ "$errors" -gt 0 ]; then
+            echo "::error::$errors example file(s) have errors"
+            exit 1
+          fi
+
+      - name: Summary
+        if: always()
+        run: |
+          count=$(ls examples/beancount/*.beancount | wc -l)
+          echo "## Example Validation" >> $GITHUB_STEP_SUMMARY
+          echo "Validated **$count** beancount example files." >> $GITHUB_STEP_SUMMARY
+
+  conformance-tests:
+    name: Conformance Tests
+    uses: ./.github/workflows/conformance-tests.yml
+
+  lint-python:
+    name: Lint Python
+    uses: ./.github/workflows/lint-python.yml
+
+  check-links:
+    name: Check Links
+    uses: ./.github/workflows/check-links.yml
+
+  validate-schemas:
+    name: Validate Schemas
+    uses: ./.github/workflows/validate-schemas.yml
+
+  validate-grammars:
+    name: Validate Grammars
+    uses: ./.github/workflows/validate-grammars.yml
