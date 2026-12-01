@@ -137,6 +137,13 @@ export default defineConfig({
         // Read by theme/ChannelBanner.vue.
         channel: { name: channel, stableVersion, stableHome },
 
+        // Read by about/comparison.md. The Performance page came with
+        // rustledger/rustledger#3184; until a release has it, the stable
+        // channel links to the /next/ copy rather than a missing page.
+        performancePage: pageExists('/reference/performance')
+            ? { href: `${base}reference/performance.html`, target: null }
+            : { href: `${nextHome}reference/performance.html`, target: '_self' },
+
         nav: [
             { text: 'Home', link: '/' },
             { text: 'Documentation', link: '/about/why-rustledger' },
@@ -218,6 +225,7 @@ export default defineConfig({
                         { text: 'Plugins', link: '/reference/plugins' },
                         { text: 'Error Codes', link: '/reference/errors' },
                         { text: 'Options', link: '/reference/options' },
+                        { text: 'Performance', link: '/reference/performance' },
                         { text: 'Architecture', link: '/reference/architecture' },
                         { text: 'Compatibility', link: '/reference/compatibility' },
                     ],
