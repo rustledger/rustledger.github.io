@@ -180,7 +180,7 @@ function missingTitle(row, tool) {
                     <td>7</td>
                     <td>Manual</td>
                     <td>Manual</td>
-                    <td>Manual</td>
+                    <td title="no lots or cost basis, only @ / = conversion prices">None</td>
                 </tr>
                 <tr>
                     <td class="feature">Plugins</td>
