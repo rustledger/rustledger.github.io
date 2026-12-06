@@ -235,10 +235,14 @@ export default defineConfig({
                     collapsed: true,
                     items: [
                         { text: 'Overview', link: '/roadmap/' },
-                        { text: 'Performance', link: '/roadmap/performance' },
                         { text: 'Importing & Ingestion', link: '/roadmap/importing' },
+                        { text: 'Compatibility', link: '/roadmap/compatibility' },
+                        { text: 'Investments', link: '/roadmap/investments' },
+                        { text: 'Engine for Tools & Agents', link: '/roadmap/engine' },
+                        { text: 'Performance', link: '/roadmap/performance' },
                         { text: 'Testing & Quality', link: '/roadmap/testing-and-quality' },
                         { text: 'Formal Verification', link: '/roadmap/formal-verification' },
+                        { text: 'Verifiable Statements', link: '/roadmap/verifiable-statements' },
                     ],
                 },
                 {
